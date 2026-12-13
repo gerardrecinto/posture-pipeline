@@ -19,8 +19,14 @@ cls = {"high": "hi", "medium": "md", "low": "lo"}
 scan_out = "\n".join(
     f'<span class="{cls.get(l.split()[0], "")}">{html.escape(l)}</span>' for l in lines
 ) + f'\n<span class="dim">... {scan.stderr.strip()}</span>'
-report_out = html.escape("\n".join(
-    l for l in (root / "out/report.md").read_text().splitlines() if l.startswith(("Open", "Fix", "|")) and "---" not in l)[:900])
+sev = rep["open_by_severity"]
+rl = [f"open findings   {rep['open_total']}  (high {sev['high']}, medium {sev['medium']}, low {sev['low']})",
+      f"fix rate        {rep['fix_rate_pct']}%  ({rep['closed']} of {rep['total_findings_seen']} ever seen)",
+      f"mean time fix   {rep['mean_hours_to_fix']} h", "", "still open:"]
+rl += [f"  {r['rule_id']:<13}{r['severity']:<7}{r['title']}" for r in rep["top_rules"]]
+rl += ["", "runtime events:"] + [f"  {r['rule_id']:<13}x{r['count']}" for r in rep["top_event_rules"]]
+rl += ["", "scans:"] + [f"  {t['scan_id']}  {t['scanned_at']}  {t['findings']} findings" for t in rep["scan_trend"]]
+report_out = html.escape("\n".join(rl))
 
 n_go = len(re.findall(r'"EVT-', (root / "eventparse/detect.go").read_text().split("var Rules")[1]))
 by_cloud = {}

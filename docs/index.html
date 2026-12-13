@@ -10,6 +10,7 @@
 <meta property="og:description" content="Security posture from commit to KPI report: IaC and Kubernetes scanning, Go audit-log detections, star schema, GitLab CI.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gerardrecinto.github.io/posture-pipeline/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27white%27 stroke-width=%273.5%27 fill=%27none%27/%3E%3C/svg%3E">
 <meta name="color-scheme" content="dark light">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"posture-pipeline","codeRepository":"https://github.com/gerardrecinto/posture-pipeline","programmingLanguage":["Python","Go","HCL","Bash"],"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Gerard Recinto","url":"https://github.com/gerardrecinto"}}</script>
 <style>
@@ -86,23 +87,24 @@ bash scripts/demo.sh</pre>
 <span class="hi">high     GCP-NET-001  google_compute_firewall.allow_all  allows tcp/22 from the internet</span>
 <span class="dim">... 35 findings</span></pre>
 <p class="sub" style="margin-top:14px">And the report after the second scan, once the samples are fixed:</p>
-<pre>Open findings: **2** (critical 0, high 2, medium 0, low 0)
-Fix rate: **94.3%** (33 of 35 ever seen). Mean time to fix: **78.0 h**.
-| Cloud | Open |
-| k8s | 1 |
-| gcp | 1 |
-| Rule | Severity | Open | Title |
-| GCP-IAM-001 | high | 1 | IAM grant to allUsers or allAuthenticatedUsers |
-| K8S-RBAC-001 | high | 1 | cluster-admin bound to a non-system subject |
-| Rule | Events |
-| EVT-AWS-002 | 2 |
-| EVT-AWS-001 | 1 |
-| EVT-AWS-003 | 1 |
-| EVT-AWS-004 | 1 |
-| EVT-AZ-001 | 1 |
-| Scan | When | Source | Findings |
-| run-1 | 2026-12-01T09:00:00Z | demo | 35 |
-| run-2 | 2026-12-04T15:00:00Z | demo | 2 |</pre></section>
+<pre>open findings   2  (high 2, medium 0, low 0)
+fix rate        94.3%  (33 of 35 ever seen)
+mean time fix   78.0 h
+
+still open:
+  GCP-IAM-001  high   IAM grant to allUsers or allAuthenticatedUsers
+  K8S-RBAC-001 high   cluster-admin bound to a non-system subject
+
+runtime events:
+  EVT-AWS-002  x2
+  EVT-AWS-001  x1
+  EVT-AWS-003  x1
+  EVT-AWS-004  x1
+  EVT-AZ-001   x1
+
+scans:
+  run-1  2026-12-01T09:00:00Z  35 findings
+  run-2  2026-12-04T15:00:00Z  2 findings</pre></section>
 
 <section id="checks"><h2>What it checks</h2><p class="sub">Every rule has an id, a severity, a category and a one-line fix. The standards document maps each standard to its rules.</p>
 <div class="grid">
