@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>posture-pipeline: cloud and Kubernetes security posture, commit to KPI report</title>
+<meta name="description" content="Scan Terraform plans and Kubernetes manifests for AWS, Azure and GCP, parse audit logs in Go, load a SQLite star schema and get time-to-fix KPIs. GitLab and GitHub CI included.">
+<link rel="canonical" href="https://gerardrecinto.github.io/posture-pipeline/">
+<meta property="og:title" content="posture-pipeline">
+<meta property="og:description" content="Security posture from commit to KPI report: IaC and Kubernetes scanning, Go audit-log detections, star schema, GitLab CI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gerardrecinto.github.io/posture-pipeline/">
+<meta name="color-scheme" content="dark light">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"posture-pipeline","codeRepository":"https://github.com/gerardrecinto/posture-pipeline","programmingLanguage":["Python","Go","HCL","Bash"],"license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Gerard Recinto","url":"https://github.com/gerardrecinto"}}</script>
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--line:#25304f;--ink:#e8ecf8;--mute:#9aa6c7;--acc:#5eead4;--hi:#fb7185;--med:#fbbf24;--ok:#4ade80;--code:#0a0f1d}
+@media (prefers-color-scheme:light){:root{--bg:#f7f8fc;--panel:#fff;--line:#dfe3ef;--ink:#101828;--mute:#566079;--acc:#0f766e;--hi:#be123c;--med:#a16207;--ok:#15803d;--code:#0f172a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--panel);padding:8px 12px;z-index:9}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+nav{display:flex;gap:18px;align-items:center;padding:18px 0;font-size:14px;flex-wrap:wrap}
+nav b{margin-right:auto;font-size:16px;letter-spacing:.2px}nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--ink)}
+.hero{padding:44px 0 26px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+.lede{font-size:19px;color:var(--mute);max-width:720px;margin:0 0 22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.btn{display:inline-block;padding:10px 16px;border-radius:9px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
+.btn.p{background:var(--acc);color:#04201c;border-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:8px 0 6px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:6px 2px 0}
+section{padding:34px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}.sub{color:var(--mute);margin:0 0 18px;max-width:720px}
+pre{background:var(--code);color:#d6def5;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.hi{color:#fb7185}.md{color:#fbbf24}.lo{color:#93c5fd}.ok{color:#4ade80}.dim{color:#7f8bb0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--mute);font-size:14.5px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:13px}tr:last-child td{border-bottom:0}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}svg .m{fill:var(--mute)}svg rect{fill:var(--panel);stroke:var(--line)}svg path{stroke:var(--mute);fill:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mute);margin-right:6px}
+footer{padding:30px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<nav aria-label="Primary"><b>posture-pipeline</b><a href="#run">Run it</a><a href="#checks">Checks</a><a href="#pipeline">Pipeline</a><a href="#model">Data model</a><a href="#ci">GitLab CI</a><a href="https://github.com/gerardrecinto/posture-pipeline">GitHub</a></nav>
+<main id="main">
+<header class="hero">
+<h1>Cloud and Kubernetes security posture, from commit to KPI report.</h1>
+<p class="lede">Scan Terraform plans for AWS, Azure and GCP and Kubernetes manifests, parse audit logs in Go, load one warehouse, and report open findings and time to fix. Runs on a laptop in under two minutes.</p>
+<div class="cta"><a class="btn p" href="#run">Run the demo</a><a class="btn" href="https://github.com/gerardrecinto/posture-pipeline">View source</a><a class="btn" href="https://github.com/gerardrecinto/posture-pipeline/blob/main/docs/standards.md">Read the standards</a></div>
+<div class="kpis" role="list">
+<div class="kpi" role="listitem"><b>{{rules_total}}</b><span>posture rules across {{clouds}}</span></div>
+<div class="kpi" role="listitem"><b>{{events_rules}}</b><span>audit-log detections in Go</span></div>
+<div class="kpi" role="listitem"><b>{{first}} &rarr; {{open_total}}</b><span>open findings, scan 1 to scan 2</span></div>
+<div class="kpi" role="listitem"><b>{{mttr}} h</b><span>mean time to fix between those scans</span></div>
+</div>
+<p class="note">Numbers above come from the bundled sample data in <code>samples/</code>, produced by <code>scripts/demo.sh</code> and rebuilt into this page by <code>scripts/build_site.py</code>. They describe the demo, not a real environment.</p>
+</header>
+
+<section id="run"><h2>Run it</h2><p class="sub">Needs Python 3.10+ and Go 1.23+. No cloud account, no credentials.</p>
+<pre><span class="dim"># 1. get it</span>
+git clone https://github.com/gerardrecinto/posture-pipeline && cd posture-pipeline
+pip install -r requirements.txt
+<span class="dim"># 2. scan, parse logs, load the warehouse, print the report</span>
+bash scripts/demo.sh</pre>
+<p class="sub" style="margin-top:14px">Real output of the scan on the insecure sample (first lines):</p>
+<pre>{{scan_output}}</pre>
+<p class="sub" style="margin-top:14px">And the report after the second scan, once the samples are fixed:</p>
+<pre>{{report_output}}</pre></section>
+
+<section id="checks"><h2>What it checks</h2><p class="sub">Every rule has an id, a severity, a category and a one-line fix. The standards document maps each standard to its rules.</p>
+<div class="grid">
+{{cards}}
+</div></section>
+
+<section id="pipeline"><h2>How it fits together</h2><p class="sub">Python rules and ETL, a Go parser for high-volume log streams, and a warehouse the report reads. Each box is a file or command in the repo.</p>
+<svg viewBox="0 0 980 250" role="img" aria-label="Pipeline: Terraform plan JSON and Kubernetes YAML go to posture scan; cloud audit logs go to eventparse in Go; both load into the SQLite star schema; posture report writes KPIs, and GitLab shows findings on the merge request.">
+<rect x="10" y="20" width="190" height="52" rx="10"/><text x="28" y="43">Terraform plan JSON</text><text class="m" x="28" y="61">AWS, Azure, GCP</text>
+<rect x="10" y="88" width="190" height="52" rx="10"/><text x="28" y="111">Kubernetes YAML</text><text class="m" x="28" y="129">workloads, RBAC, network</text>
+<rect x="10" y="170" width="190" height="52" rx="10"/><text x="28" y="193">Cloud audit logs</text><text class="m" x="28" y="211">CloudTrail, Activity, GCP</text>
+<rect x="270" y="52" width="170" height="64" rx="10"/><text x="288" y="79">posture scan</text><text class="m" x="288" y="98">Python, {{rules_total}} rules</text>
+<rect x="270" y="170" width="170" height="52" rx="10"/><text x="288" y="193">eventparse</text><text class="m" x="288" y="211">Go, streaming</text>
+<rect x="510" y="100" width="190" height="72" rx="10"/><text x="528" y="127">posture load</text><text class="m" x="528" y="146">SQLite star schema</text><text class="m" x="528" y="163">open, close, reopen</text>
+<rect x="770" y="30" width="200" height="56" rx="10"/><text x="788" y="55">Merge request</text><text class="m" x="788" y="73">Code Quality on the diff</text>
+<rect x="770" y="150" width="200" height="56" rx="10"/><text x="788" y="175">posture report</text><text class="m" x="788" y="193">KPIs, Markdown, JSON</text>
+<path d="M200 46 L270 76M200 114 L270 92M200 196 L270 196M440 84 L510 126M440 196 L510 150M700 136 L770 172M355 52 L770 58"/>
+</svg></section>
+
+<section id="model"><h2>Data model</h2><p class="sub">A star schema: findings and events are facts; rules, resources and scans are dimensions. Time to fix is <code>closed_at - first_seen</code>. Reloading a scan changes nothing.</p>
+<table><thead><tr><th>Table</th><th>Grain</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>fact_finding</code></td><td>finding x source</td><td>id is a hash of rule and resource, so the same issue is the same row across scans</td></tr>
+<tr><td><code>fact_event</code></td><td>one detection</td><td>id hashes the raw line, so reloads do not duplicate</td></tr>
+<tr><td><code>dim_rule</code>, <code>dim_resource</code>, <code>dim_scan</code></td><td>one each</td><td>severity, category, remediation, scan time</td></tr>
+</tbody></table>
+<p class="note"><a href="https://github.com/gerardrecinto/posture-pipeline/blob/main/docs/data-model.md">Full model, load rules and queries</a></p></section>
+
+<section id="ci"><h2>GitLab CI and GitHub Actions</h2><p class="sub">The same checks run in both. In GitLab, findings appear on the merge request through the Code Quality report, and the SAST and secret-detection templates are included.</p>
+<div class="grid">
+<div class="card"><h3>test</h3><p>pytest, <code>go vet</code>, <code>go test -race</code>, <code>terraform fmt</code> and <code>validate</code> on the baseline modules.</p></div>
+<div class="card"><h3>scan</h3><p>Posture scan with a severity gate and a <code>codequality</code> artifact for the merge request.</p></div>
+<div class="card"><h3>report</h3><p>Warehouse build, KPI report as an artifact, and this site published with Pages.</p></div>
+</div>
+<p class="note"><a href="https://github.com/gerardrecinto/posture-pipeline/blob/main/.gitlab-ci.yml"><code>.gitlab-ci.yml</code></a> and <a href="https://github.com/gerardrecinto/posture-pipeline/blob/main/.github/workflows/ci.yml"><code>ci.yml</code></a></p></section>
+
+<section id="docs"><h2>Documents</h2><div class="grid">
+<div class="card"><h3><a href="https://github.com/gerardrecinto/posture-pipeline/blob/main/docs/standards.md">Security standards</a></h3><p>Each standard points at the rule that enforces it. Severity and fix targets.</p></div>
+<div class="card"><h3><a href="https://github.com/gerardrecinto/posture-pipeline/blob/main/docs/architecture-review.md">Architecture review</a></h3><p>A template with scale and failure questions for high-traffic services, and a worked example.</p></div>
+<div class="card"><h3><a href="https://github.com/gerardrecinto/posture-pipeline/blob/main/docs/roadmap.md">Tactical roadmap</a></h3><p>Now, next, later, and the four measures that show it is working.</p></div>
+</div></section>
+
+<section><h2>What is verified</h2><p class="sub">Plain list, so nobody has to guess.</p>
+<table><tbody>
+<tr><td><span class="tag">ran</span></td><td>Python tests ({{py_tests}}), Go tests with the race detector, the end-to-end demo, <code>terraform fmt</code>, and <code>terraform validate</code> on the Azure and GCP baseline modules.</td></tr>
+<tr><td><span class="tag">fixtures</span></td><td>The Terraform plan files and audit logs in <code>samples/</code> are hand-written to the real formats. They are inputs for the demo, not captures from a live account.</td></tr>
+<tr><td><span class="tag">not run</span></td><td><code>terraform validate</code> on the AWS module timed out locally while the AWS provider started; it runs in CI. The GitLab pipeline has not run on a live GitLab runner. The file is valid YAML and mirrors the GitHub workflow, which does run.</td></tr>
+</tbody></table></section>
+</main>
+<footer>Built by <a href="https://github.com/gerardrecinto">Gerard Recinto</a>. MIT licensed.</footer>
+</div>
+</body>
+</html>

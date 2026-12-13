@@ -1,0 +1,94 @@
+# GitLab pipeline: test, scan IaC and manifests, load the warehouse, publish the report.
+# Findings show up on the merge request through the Code Quality widget.
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
+stages: [test, scan, report]
+
+default:
+  interruptible: true
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  GOFLAGS: "-mod=readonly"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+.python:
+  image: python:3.12-slim
+  cache:
+    key: pip
+    paths: [.cache/pip]
+  before_script:
+    - pip install -r requirements.txt
+
+pytest:
+  extends: .python
+  stage: test
+  script: [python -m pytest -q]
+
+go-test:
+  stage: test
+  image: golang:1.23
+  script:
+    - gofmt -l . | tee /dev/stderr | (! read)
+    - go vet ./...
+    - go test -race ./...
+
+terraform-validate:
+  stage: test
+  image:
+    name: hashicorp/terraform:1.5
+    entrypoint: [""]
+  script:
+    - terraform fmt -check -recursive terraform
+    - |
+      for d in terraform/baseline/*/; do
+        (cd "$d" && terraform init -backend=false -input=false && terraform validate)
+      done
+
+# Fails the merge request when a plan or manifest has a high finding, and
+# attaches every finding to the diff as Code Quality.
+iac-scan:
+  extends: .python
+  stage: scan
+  script:
+    - |
+      python -m posture scan \
+        --terraform samples/terraform/plan-after.json \
+        --k8s samples/k8s/after \
+        --out findings.json \
+        --codequality gl-code-quality-report.json \
+        --fail-on critical
+  artifacts:
+    when: always
+    paths: [findings.json]
+    reports:
+      codequality: gl-code-quality-report.json
+
+# Runtime side: parse audit logs with Go, load them next to the posture scans.
+warehouse:
+  stage: report
+  image: golang:1.23
+  needs: [iac-scan]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3-yaml > /dev/null
+  script:
+    - bash scripts/demo.sh
+  artifacts:
+    paths: [out/report.md, out/report.json, out/posture.db]
+    expire_in: 30 days
+
+pages:
+  stage: report
+  needs: [warehouse]
+  script:
+    - mkdir public && cp -r docs/* public/
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

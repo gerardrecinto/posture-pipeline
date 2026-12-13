@@ -1,0 +1,302 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.5.7",
+  "resource_changes": [
+    {
+      "address": "aws_security_group.web",
+      "type": "aws_security_group",
+      "name": "web",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "ingress": [
+            {
+              "from_port": 443,
+              "to_port": 443,
+              "protocol": "tcp",
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ],
+              "ipv6_cidr_blocks": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_public_access_block.assets",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "assets",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "restrict_public_buckets": true
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_acl.logs",
+      "type": "aws_s3_bucket_acl",
+      "name": "logs",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "acl": "private"
+        }
+      }
+    },
+    {
+      "address": "aws_db_instance.orders",
+      "type": "aws_db_instance",
+      "name": "orders",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "storage_encrypted": true,
+          "publicly_accessible": false
+        }
+      }
+    },
+    {
+      "address": "aws_ebs_volume.scratch",
+      "type": "aws_ebs_volume",
+      "name": "scratch",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "encrypted": true
+        }
+      }
+    },
+    {
+      "address": "aws_iam_role_policy.deployer",
+      "type": "aws_iam_role_policy",
+      "name": "deployer",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\"], \"Resource\": \"arn:aws:s3:::media-assets/*\"}]}"
+        }
+      }
+    },
+    {
+      "address": "aws_cloudtrail.main",
+      "type": "aws_cloudtrail",
+      "name": "main",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "is_multi_region_trail": true,
+          "enable_log_file_validation": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_storage_account.media",
+      "type": "azurerm_storage_account",
+      "name": "media",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "allow_nested_items_to_be_public": false,
+          "https_traffic_only_enabled": true,
+          "min_tls_version": "TLS1_2"
+        }
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.app",
+      "type": "azurerm_network_security_group",
+      "name": "app",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "security_rule": [
+            {
+              "name": "rdp",
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "source_address_prefix": "10.0.0.0/8",
+              "destination_port_range": "3389"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_key_vault.secrets",
+      "type": "azurerm_key_vault",
+      "name": "secrets",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "purge_protection_enabled": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_kubernetes_cluster.aks",
+      "type": "azurerm_kubernetes_cluster",
+      "name": "aks",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "role_based_access_control_enabled": true,
+          "network_profile": [
+            {
+              "network_plugin": "azure",
+              "network_policy": "calico"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_mssql_server.sql",
+      "type": "azurerm_mssql_server",
+      "name": "sql",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "public_network_access_enabled": false
+        }
+      }
+    },
+    {
+      "address": "google_compute_firewall.allow_all",
+      "type": "google_compute_firewall",
+      "name": "allow_all",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "direction": "INGRESS",
+          "source_ranges": [
+            "10.0.0.0/8"
+          ],
+          "allow": [
+            {
+              "protocol": "tcp",
+              "ports": [
+                "22"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "google_storage_bucket.exports",
+      "type": "google_storage_bucket",
+      "name": "exports",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "uniform_bucket_level_access": true,
+          "public_access_prevention": "enforced"
+        }
+      }
+    },
+    {
+      "address": "google_storage_bucket_iam_member.public_read",
+      "type": "google_storage_bucket_iam_member",
+      "name": "public_read",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "member": "allUsers",
+          "role": "roles/storage.objectViewer"
+        }
+      }
+    },
+    {
+      "address": "google_sql_database_instance.pg",
+      "type": "google_sql_database_instance",
+      "name": "pg",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "settings": [
+            {
+              "ip_configuration": [
+                {
+                  "authorized_networks": [
+                    {
+                      "value": "10.0.0.0/8"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "google_container_cluster.gke",
+      "type": "google_container_cluster",
+      "name": "gke",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "enable_legacy_abac": false,
+          "private_cluster_config": [
+            {
+              "enable_private_nodes": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.old_tmp",
+      "type": "aws_s3_bucket",
+      "name": "old_tmp",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "after": {
+          "bucket": "old-tmp"
+        }
+      }
+    }
+  ]
+}
